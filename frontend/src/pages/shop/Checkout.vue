@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import '@/assets/radnik-shop.css'
+
   import {
     ArrowLeft,
     BadgePercent,
@@ -488,28 +490,26 @@
 </script>
 
 <template>
-  <div class="checkout-page min-h-screen bg-[#031426]">
+  <div class="radnik-shop checkout-page min-h-screen bg-[#f2f3ff]">
     <!-- EMPTY -->
     <div
       v-if="cartStore.isEmpty"
       class="mx-auto flex min-h-[70vh] max-w-2xl items-center justify-center px-4 py-16 text-center"
     >
       <div>
-        <div
-          class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/10 text-[#edc06a]"
-        >
+        <div class="mx-auto flex h-16 w-16 items-center justify-center bg-blue-50 text-[#0052cc]">
           <ShoppingBag :size="27" />
         </div>
 
-        <h1 class="checkout-heading mt-6 text-4xl font-black uppercase text-white">
+        <h1 class="checkout-heading mt-6 text-4xl font-black uppercase text-[#0b1c3d]">
           Korpa je prazna
         </h1>
 
-        <p class="mt-3 text-sm text-white/50">Dodaj proizvod prije nastavka na naplatu.</p>
+        <p class="mt-3 text-sm text-slate-600">Dodaj proizvod prije nastavka na naplatu.</p>
 
         <RouterLink
           to="/shop"
-          class="mt-7 inline-flex h-12 items-center justify-center bg-[#edc06a] px-7 text-[10px] font-black uppercase tracking-[0.1em] text-[#031426]"
+          class="mt-7 inline-flex h-12 items-center justify-center bg-[#0052cc] px-7 text-xs font-black uppercase tracking-[0.1em] text-white"
         >
           Nazad u webshop
         </RouterLink>
@@ -519,11 +519,11 @@
     <!-- CHECKOUT -->
     <template v-else>
       <!-- HEADER -->
-      <section class="border-b border-white/10">
+      <section class="border-b border-slate-200 bg-white">
         <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
           <RouterLink
             to="/shop/cart"
-            class="inline-flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.1em] text-white/50 transition hover:text-[#edc06a]"
+            class="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.1em] text-slate-600 transition hover:text-[#0052cc]"
           >
             <ArrowLeft :size="13" />
             Nazad na korpu
@@ -531,63 +531,69 @@
 
           <div class="mt-7">
             <div
-              class="flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.14em] text-[#edc06a]"
+              class="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.14em] text-[#0052cc]"
             >
               <ShoppingBag :size="14" />
               FK Radnik Shop
             </div>
 
             <h1
-              class="checkout-heading mt-2 text-[42px] font-black uppercase leading-none tracking-[-0.025em] text-white sm:text-[56px]"
+              class="checkout-heading mt-2 text-[42px] font-black uppercase leading-none tracking-[-0.025em] text-[#0b1c3d] sm:text-[56px]"
             >
               Završi narudžbu
             </h1>
 
-            <p class="mt-3 max-w-xl text-xs leading-5 text-white/45">
+            <p class="mt-3 max-w-xl text-xs leading-5 text-slate-600">
               Unesite podatke za narudžbu, odaberite način preuzimanja i eventualni popust.
             </p>
           </div>
+          <ol
+            aria-label="Koraci narudžbe"
+            class="mt-5 grid max-w-lg grid-cols-3 border border-slate-200 text-center text-xs font-bold uppercase"
+          >
+            <li class="border-r border-slate-200 p-2">1 · Korpa</li>
+            <li aria-current="step" class="bg-[#0052cc] p-2 text-white">2 · Podaci</li>
+            <li class="p-2">3 · Potvrda</li>
+          </ol>
         </div>
       </section>
 
       <main
-        class="mx-auto grid max-w-7xl items-start gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_390px] lg:py-12 xl:grid-cols-[1fr_420px]"
+        class="mx-auto grid max-w-[1440px] items-start gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_390px] lg:py-12 xl:grid-cols-[1fr_420px]"
       >
         <!-- LEFT -->
         <div class="grid gap-6">
           <!-- SUBMIT ERROR -->
           <div
             v-if="submitError"
-            class="flex items-start gap-3 rounded-lg border border-red-400/20 bg-red-500/10 px-4 py-4"
+            class="flex items-start gap-3 border border-red-400/20 bg-red-500/10 px-4 py-4"
           >
-            <TriangleAlert :size="18" class="mt-0.5 flex-shrink-0 text-red-400" />
+            <TriangleAlert :size="18" class="mt-0.5 flex-shrink-0 text-red-700" />
 
             <div>
-              <p class="text-[10px] font-black uppercase tracking-[0.08em] text-red-300">
+              <p class="text-xs font-black uppercase tracking-[0.08em] text-red-800">
                 Narudžba nije završena
               </p>
 
-              <p class="mt-1 text-xs leading-5 text-red-200/80">
+              <p class="mt-1 text-xs leading-5 text-red-800">
                 {{ submitError }}
               </p>
             </div>
           </div>
 
           <!-- CUSTOMER -->
-          <section class="rounded-xl border border-white/10 bg-[#072846] p-5 sm:p-7">
+          <section class="border border-slate-200 bg-white p-5 sm:p-7">
             <div class="mb-6 flex items-center gap-3">
-              <div
-                class="flex h-9 w-9 items-center justify-center rounded-full bg-[#006faf] text-white"
-              >
+              <div class="flex h-9 w-9 items-center justify-center bg-[#0052cc] text-white">
                 <UserRound :size="17" />
               </div>
 
               <div>
-                <p class="text-[9px] font-black uppercase tracking-[0.12em] text-[#edc06a]">
+                <p class="text-[11px] font-black uppercase tracking-[0.12em] text-[#0052cc]">
                   Korak 01
                 </p>
 
-                <h2 class="checkout-heading text-2xl font-black uppercase text-white">
+                <h2 class="checkout-heading text-2xl font-black uppercase text-[#0b1c3d]">
                   Podaci kupca
                 </h2>
               </div>
@@ -678,20 +684,18 @@
           </section>
 
           <!-- DELIVERY -->
-          <section class="rounded-xl border border-white/10 bg-[#072846] p-5 sm:p-7">
+          <section class="border border-slate-200 bg-white p-5 sm:p-7">
             <div class="mb-6 flex items-center gap-3">
-              <div
-                class="flex h-9 w-9 items-center justify-center rounded-full bg-[#006faf] text-white"
-              >
+              <div class="flex h-9 w-9 items-center justify-center bg-[#0052cc] text-white">
                 <Truck :size="17" />
               </div>
 
               <div>
-                <p class="text-[9px] font-black uppercase tracking-[0.12em] text-[#edc06a]">
+                <p class="text-[11px] font-black uppercase tracking-[0.12em] text-[#0052cc]">
                   Korak 02
                 </p>
 
-                <h2 class="checkout-heading text-2xl font-black uppercase text-white">
+                <h2 class="checkout-heading text-2xl font-black uppercase text-[#0b1c3d]">
                   Preuzimanje
                 </h2>
               </div>
@@ -712,7 +716,7 @@
 
                   <span
                     v-if="deliveryMethod === 'courier'"
-                    class="flex h-5 w-5 items-center justify-center rounded-full bg-[#edc06a] text-[#031426]"
+                    class="flex h-5 w-5 items-center justify-center bg-[#0052cc] text-white"
                   >
                     <Check :size="12" />
                   </span>
@@ -720,7 +724,7 @@
 
                 <strong class="mt-4 block text-sm uppercase"> Kurirska dostava </strong>
 
-                <span class="mt-1 block text-[10px] leading-4 text-white/45">
+                <span class="mt-1 block text-xs leading-4 text-slate-600">
                   Dostava na unesenu adresu.
                 </span>
               </button>
@@ -739,7 +743,7 @@
 
                   <span
                     v-if="deliveryMethod === 'pickup'"
-                    class="flex h-5 w-5 items-center justify-center rounded-full bg-[#edc06a] text-[#031426]"
+                    class="flex h-5 w-5 items-center justify-center bg-[#0052cc] text-white"
                   >
                     <Check :size="12" />
                   </span>
@@ -747,7 +751,7 @@
 
                 <strong class="mt-4 block text-sm uppercase"> Lično preuzimanje </strong>
 
-                <span class="mt-1 block text-[10px] leading-4 text-white/45">
+                <span class="mt-1 block text-xs leading-4 text-slate-600">
                   Bez troškova dostave.
                 </span>
               </button>
@@ -757,7 +761,7 @@
             <Transition name="address">
               <div
                 v-if="requiresAddress"
-                class="mt-6 grid gap-4 border-t border-white/10 pt-6 sm:grid-cols-2"
+                class="mt-6 grid gap-4 border-t border-slate-200 pt-6 sm:grid-cols-2"
               >
                 <label class="block sm:col-span-2">
                   <span class="checkout-label"> Adresa * </span>
@@ -813,24 +817,24 @@
           </section>
 
           <!-- DISCOUNT -->
-          <section class="rounded-xl border border-white/10 bg-[#072846] p-5 sm:p-7">
+          <section class="border border-slate-200 bg-white p-5 sm:p-7">
             <div class="mb-6 flex items-center gap-3">
-              <div
-                class="flex h-9 w-9 items-center justify-center rounded-full bg-[#006faf] text-white"
-              >
+              <div class="flex h-9 w-9 items-center justify-center bg-[#0052cc] text-white">
                 <BadgePercent :size="17" />
               </div>
 
               <div>
-                <p class="text-[9px] font-black uppercase tracking-[0.12em] text-[#edc06a]">
+                <p class="text-[11px] font-black uppercase tracking-[0.12em] text-[#0052cc]">
                   Korak 03
                 </p>
 
-                <h2 class="checkout-heading text-2xl font-black uppercase text-white">Popust</h2>
+                <h2 class="checkout-heading text-2xl font-black uppercase text-[#0b1c3d]">
+                  Popust
+                </h2>
               </div>
             </div>
 
-            <p class="mb-5 text-[10px] leading-5 text-white/45">
+            <p class="mb-5 text-xs leading-5 text-slate-600">
               Sezonska karta i promo vaučer ne mogu se kombinovati.
             </p>
 
@@ -887,11 +891,11 @@
 
               <div
                 v-if="activeSeasonTicket"
-                class="mt-3 flex items-center gap-2 rounded bg-emerald-500/10 px-3 py-2.5"
+                class="mt-3 flex items-center gap-2 bg-emerald-500/10 px-3 py-2.5"
               >
-                <CheckCircle2 :size="15" class="text-emerald-400" />
+                <CheckCircle2 :size="15" class="text-emerald-700" />
 
-                <span class="text-[10px] font-bold text-emerald-200">
+                <span class="text-xs font-bold text-emerald-800">
                   Sezonska karta
                   {{ activeSeasonTicket.ticket_number }}
                   je prihvaćena.
@@ -915,11 +919,11 @@
 
               <div
                 v-if="activeVoucher"
-                class="mt-3 flex items-center gap-2 rounded bg-emerald-500/10 px-3 py-2.5"
+                class="mt-3 flex items-center gap-2 bg-emerald-500/10 px-3 py-2.5"
               >
-                <CheckCircle2 :size="15" class="text-emerald-400" />
+                <CheckCircle2 :size="15" class="text-emerald-700" />
 
-                <span class="text-[10px] font-bold text-emerald-200">
+                <span class="text-xs font-bold text-emerald-800">
                   {{ activeVoucher.name }}
                   —
                   {{ activeVoucher.code }}
@@ -928,33 +932,28 @@
             </div>
 
             <!-- PRICING ERROR -->
-            <div
-              v-if="pricingError"
-              class="mt-4 flex items-start gap-2 rounded bg-red-500/10 px-3 py-3"
-            >
-              <TriangleAlert :size="15" class="mt-0.5 flex-shrink-0 text-red-400" />
+            <div v-if="pricingError" class="mt-4 flex items-start gap-2 bg-red-500/10 px-3 py-3">
+              <TriangleAlert :size="15" class="mt-0.5 flex-shrink-0 text-red-700" />
 
-              <span class="text-[10px] leading-4 text-red-200">
+              <span class="text-xs leading-4 text-red-200">
                 {{ pricingError }}
               </span>
             </div>
           </section>
 
           <!-- NOTES -->
-          <section class="rounded-xl border border-white/10 bg-[#072846] p-5 sm:p-7">
+          <section class="border border-slate-200 bg-white p-5 sm:p-7">
             <div class="mb-5 flex items-center gap-3">
-              <div
-                class="flex h-9 w-9 items-center justify-center rounded-full bg-[#006faf] text-white"
-              >
+              <div class="flex h-9 w-9 items-center justify-center bg-[#0052cc] text-white">
                 <PackageCheck :size="17" />
               </div>
 
               <div>
-                <p class="text-[9px] font-black uppercase tracking-[0.12em] text-[#edc06a]">
+                <p class="text-[11px] font-black uppercase tracking-[0.12em] text-[#0052cc]">
                   Napomena
                 </p>
 
-                <h2 class="checkout-heading text-2xl font-black uppercase text-white">
+                <h2 class="checkout-heading text-2xl font-black uppercase text-[#0b1c3d]">
                   Dodatne informacije
                 </h2>
               </div>
@@ -970,24 +969,24 @@
           </section>
 
           <!-- PAYMENT -->
-          <section class="rounded-xl border border-[#edc06a]/30 bg-[#edc06a]/[0.06] p-5 sm:p-6">
+          <section class="border border-[#0052cc]/30 bg-[#0052cc]/[0.06] p-5 sm:p-6">
             <div class="flex items-start gap-4">
               <div
-                class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[#edc06a] text-[#031426]"
+                class="flex h-10 w-10 flex-shrink-0 items-center justify-center bg-[#0052cc] text-white"
               >
                 <CreditCard :size="18" />
               </div>
 
               <div>
-                <p class="text-[9px] font-black uppercase tracking-[0.12em] text-[#edc06a]">
+                <p class="text-[11px] font-black uppercase tracking-[0.12em] text-[#0052cc]">
                   Način plaćanja
                 </p>
 
-                <h3 class="checkout-heading mt-1 text-xl font-black uppercase text-white">
+                <h3 class="checkout-heading mt-1 text-xl font-black uppercase text-[#0b1c3d]">
                   Plaćanje pouzećem
                 </h3>
 
-                <p class="mt-2 text-[10px] leading-5 text-white/45">
+                <p class="mt-2 text-xs leading-5 text-slate-600">
                   Narudžbu plaćate prilikom preuzimanja.
                 </p>
               </div>
@@ -997,13 +996,13 @@
 
         <!-- RIGHT SUMMARY -->
         <aside class="lg:sticky lg:top-[105px]">
-          <div class="overflow-hidden rounded-xl border border-white/10 bg-[#072846] shadow-2xl">
-            <div class="border-b border-white/10 px-5 py-5 sm:px-6">
-              <p class="text-[9px] font-black uppercase tracking-[0.14em] text-[#edc06a]">
+          <div class="overflow-hidden border border-slate-200 bg-white">
+            <div class="border-b border-slate-200 px-5 py-5 sm:px-6">
+              <p class="text-[11px] font-black uppercase tracking-[0.14em] text-[#0052cc]">
                 Vaša narudžba
               </p>
 
-              <h2 class="checkout-heading mt-1 text-2xl font-black uppercase text-white">
+              <h2 class="checkout-heading mt-1 text-2xl font-black uppercase text-[#0b1c3d]">
                 Pregled
               </h2>
             </div>
@@ -1013,9 +1012,9 @@
               <div
                 v-for="item in cartStore.items"
                 :key="item.key"
-                class="flex gap-3 border-b border-white/10 py-4 last:border-0"
+                class="flex gap-3 border-b border-slate-200 py-4 last:border-0"
               >
-                <div class="h-16 w-14 flex-shrink-0 overflow-hidden rounded bg-white">
+                <div class="h-16 w-14 flex-shrink-0 overflow-hidden bg-white">
                   <img
                     v-if="item.image"
                     :src="item.image"
@@ -1024,18 +1023,18 @@
                   />
 
                   <div v-else class="flex h-full items-center justify-center">
-                    <ShoppingBag :size="17" class="text-[#006faf]" />
+                    <ShoppingBag :size="17" class="text-[#0052cc]" />
                   </div>
                 </div>
 
                 <div class="min-w-0 flex-1">
                   <p
-                    class="checkout-heading line-clamp-2 text-sm font-black uppercase leading-[1.05] text-white"
+                    class="checkout-heading line-clamp-2 text-sm font-black uppercase leading-[1.05] text-[#0b1c3d]"
                   >
                     {{ item.name }}
                   </p>
 
-                  <p class="mt-1 text-[9px] text-white/40">
+                  <p class="mt-1 text-[11px] text-slate-600">
                     Veličina:
                     {{ item.variantSize }}
                     ·
@@ -1043,7 +1042,7 @@
                     kom.
                   </p>
 
-                  <p v-if="item.customization" class="mt-1 text-[9px] text-[#edc06a]/80">
+                  <p v-if="item.customization" class="mt-1 text-[11px] text-[#0052cc]/80">
                     <template v-if="item.customization.name">
                       {{ item.customization.name }}
                     </template>
@@ -1055,45 +1054,45 @@
                   </p>
                 </div>
 
-                <div class="flex-shrink-0 text-right text-[11px] font-black text-white">
+                <div class="flex-shrink-0 text-right text-[11px] font-black text-[#0b1c3d]">
                   {{ formatPrice(item.unitPrice * item.quantity) }}
                 </div>
               </div>
             </div>
 
             <!-- TOTALS -->
-            <div class="border-t border-white/10 px-5 py-5 sm:px-6">
+            <div class="border-t border-slate-200 px-5 py-5 sm:px-6">
               <div
                 v-if="pricingLoading"
-                class="mb-5 flex items-center gap-2 rounded bg-white/5 px-3 py-2.5"
+                class="mb-5 flex items-center gap-2 bg-slate-100 px-3 py-2.5"
               >
-                <LoaderCircle :size="14" class="animate-spin text-[#edc06a]" />
+                <LoaderCircle :size="14" class="animate-spin text-[#0052cc]" />
 
-                <span class="text-[9px] text-white/50"> Obračun cijene... </span>
+                <span class="text-[11px] text-slate-600"> Obračun cijene... </span>
               </div>
 
               <div
                 v-else-if="pricingVerified"
-                class="mb-5 flex items-center gap-2 rounded bg-emerald-500/10 px-3 py-2.5"
+                class="mb-5 flex items-center gap-2 bg-emerald-500/10 px-3 py-2.5"
               >
-                <ShieldCheck :size="14" class="text-emerald-400" />
+                <ShieldCheck :size="14" class="text-emerald-700" />
 
-                <span class="text-[9px] font-semibold text-emerald-200">
+                <span class="text-[11px] font-semibold text-emerald-800">
                   Cijena i stanje potvrđeni
                 </span>
               </div>
 
               <div class="grid gap-3 text-xs">
                 <div class="flex justify-between gap-4">
-                  <span class="text-white/45"> Međuzbir </span>
+                  <span class="text-slate-600"> Međuzbir </span>
 
-                  <strong class="text-white">
+                  <strong class="text-[#0b1c3d]">
                     {{ formatPrice(pricing?.subtotal ?? cartStore.subtotal) }}
                   </strong>
                 </div>
 
                 <div v-if="hasDiscount" class="flex justify-between gap-4">
-                  <span class="text-white/45">
+                  <span class="text-slate-600">
                     Popust
 
                     <template v-if="pricing?.discount_percent">
@@ -1101,16 +1100,16 @@
                     </template>
                   </span>
 
-                  <strong class="text-emerald-400">
+                  <strong class="text-emerald-700">
                     -
                     {{ formatPrice(pricing?.discount_amount ?? 0) }}
                   </strong>
                 </div>
 
                 <div class="flex justify-between gap-4">
-                  <span class="text-white/45"> Dostava </span>
+                  <span class="text-slate-600"> Dostava </span>
 
-                  <strong class="text-white">
+                  <strong class="text-[#0b1c3d]">
                     <template v-if="pricing && pricing.shipping_amount > 0">
                       {{ formatPrice(pricing.shipping_amount) }}
                     </template>
@@ -1120,18 +1119,18 @@
                 </div>
               </div>
 
-              <div class="my-5 border-t border-white/10" />
+              <div class="my-5 border-t border-slate-200" />
 
               <div class="flex items-end justify-between gap-4">
                 <div>
-                  <p class="text-[9px] font-black uppercase tracking-[0.1em] text-white/40">
+                  <p class="text-[11px] font-black uppercase tracking-[0.1em] text-slate-600">
                     Za plaćanje
                   </p>
 
-                  <p class="checkout-heading text-xl font-black uppercase text-white">Ukupno</p>
+                  <p class="checkout-heading text-xl font-black uppercase text-[#0b1c3d]">Ukupno</p>
                 </div>
 
-                <div class="text-[28px] font-black leading-none text-[#edc06a]">
+                <div class="text-[28px] font-black leading-none text-[#0052cc]">
                   {{ formatPrice(pricing?.total ?? cartStore.subtotal) }}
                 </div>
               </div>
@@ -1140,7 +1139,7 @@
               <button
                 type="button"
                 :disabled="!canSubmit"
-                class="mt-6 flex h-[54px] w-full items-center justify-center gap-2 bg-[#edc06a] px-5 text-[10px] font-black uppercase tracking-[0.1em] text-[#031426] transition hover:bg-[#f5cd7c] disabled:cursor-not-allowed disabled:opacity-40"
+                class="radnik-primary mt-6 flex min-h-12 w-full items-center justify-center gap-2 px-5"
                 @click="submitOrder"
               >
                 <LoaderCircle v-if="submitting" :size="16" class="animate-spin" />
@@ -1150,7 +1149,7 @@
                 {{ submitting ? 'Šaljem narudžbu...' : 'Potvrdi narudžbu' }}
               </button>
 
-              <p class="mt-3 text-center text-[9px] leading-4 text-white/35">
+              <p class="mt-3 text-center text-[11px] leading-4 text-slate-600">
                 Klikom potvrđujete narudžbu sa obavezom plaćanja prilikom preuzimanja.
               </p>
             </div>
@@ -1162,138 +1161,95 @@
 </template>
 
 <style scoped>
-  .checkout-page {
-    font-family:
-      'Hanken Grotesk',
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      'Segoe UI',
-      sans-serif;
-  }
-
   .checkout-heading {
-    font-family: 'Archivo Narrow', 'Arial Narrow', Arial, sans-serif;
+    font-family: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
   }
 
   .checkout-label {
     display: block;
     margin-bottom: 7px;
-    font-size: 9px;
-    font-weight: 900;
-    letter-spacing: 0.08em;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: rgb(255 255 255 / 0.55);
+    color: #334155;
   }
 
   .checkout-input {
     width: 100%;
-    min-height: 46px;
-    border: 1px solid rgb(255 255 255 / 0.12);
-    border-radius: 6px;
-    background: rgb(3 20 38 / 0.7);
+    min-height: 48px;
+    border: 1px solid #64748b;
+    border-radius: 0;
+    background: white;
     padding: 0 13px;
-    color: white;
-    font-size: 13px;
-    outline: none;
-    transition:
-      border-color 180ms ease,
-      box-shadow 180ms ease,
-      background 180ms ease;
+    color: #0b1c3d;
+    font-size: 14px;
   }
 
   textarea.checkout-input {
-    padding-top: 12px;
-    padding-bottom: 12px;
+    padding-block: 12px;
   }
-
   .checkout-input::placeholder {
-    color: rgb(255 255 255 / 0.25);
+    color: #64748b;
   }
-
   .checkout-input:focus {
-    border-color: #006faf;
-    background: #031426;
-    box-shadow: 0 0 0 3px rgb(0 111 175 / 0.13);
+    border-color: #0052cc;
   }
-
   .checkout-input-error {
-    border-color: rgb(248 113 113 / 0.7);
+    border-color: #b91c1c;
   }
 
   .checkout-error {
     display: block;
     margin-top: 5px;
-    font-size: 9px;
-    color: #fca5a5;
+    font-size: 12px;
+    color: #b91c1c;
+  }
+
+  .checkout-choice,
+  .discount-choice {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0b1c3d;
   }
 
   .checkout-choice {
-    min-height: 125px;
-    border: 1px solid rgb(255 255 255 / 0.1);
-    border-radius: 8px;
-    background: rgb(3 20 38 / 0.55);
+    min-height: 108px;
     padding: 16px;
     text-align: left;
-    color: rgb(255 255 255 / 0.7);
-    transition:
-      border-color 180ms ease,
-      background 180ms ease,
-      transform 180ms ease;
-  }
-
-  .checkout-choice:hover {
-    border-color: rgb(237 192 106 / 0.35);
-    transform: translateY(-1px);
-  }
-
-  .checkout-choice-active {
-    border-color: #edc06a;
-    background: rgb(237 192 106 / 0.08);
-    color: white;
   }
 
   .discount-choice {
     display: flex;
-    min-height: 42px;
+    min-height: 44px;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    border: 1px solid rgb(255 255 255 / 0.1);
-    border-radius: 6px;
-    background: rgb(3 20 38 / 0.55);
     padding: 0 10px;
-    color: rgb(255 255 255 / 0.5);
-    font-size: 9px;
-    font-weight: 900;
-    letter-spacing: 0.06em;
+    font-size: 11px;
+    font-weight: 700;
     text-transform: uppercase;
-    transition:
-      border-color 180ms ease,
-      background 180ms ease,
-      color 180ms ease;
   }
 
-  .discount-choice:hover {
-    color: white;
-  }
-
+  .checkout-choice:hover,
+  .discount-choice:hover,
+  .checkout-choice-active,
   .discount-choice-active {
-    border-color: #edc06a;
-    background: rgb(237 192 106 / 0.1);
-    color: #edc06a;
+    border-color: #0052cc;
+    color: #003d9b;
+  }
+
+  .checkout-choice-active,
+  .discount-choice-active {
+    background: #e9edff;
   }
 
   .address-enter-active,
   .address-leave-active {
-    transition:
-      opacity 200ms ease,
-      transform 200ms ease;
+    transition: opacity 200ms ease;
   }
-
   .address-enter-from,
   .address-leave-to {
     opacity: 0;
-    transform: translateY(-6px);
   }
 </style>

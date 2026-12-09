@@ -1,102 +1,75 @@
 <script setup lang="ts">
   import { ArrowRight, Check, Mail, PackageCheck, ShoppingBag } from 'lucide-vue-next'
-
   import { computed } from 'vue'
   import { useRoute } from 'vue-router'
+  import '@/assets/radnik-shop.css'
 
   const route = useRoute()
-
   const orderNumber = computed(() => String(route.query.order ?? ''))
-
   const total = computed(() => {
     const value = Number(route.query.total ?? 0)
-
     return `${value.toFixed(2).replace('.', ',')} KM`
   })
-
   const isPickup = computed(() => route.query.delivery === 'pickup')
 </script>
 
 <template>
-  <div class="min-h-[75vh] bg-[#031426] px-4 py-16 sm:px-6 lg:py-24">
-    <div class="mx-auto max-w-2xl text-center">
+  <main class="radnik-shop min-h-[75vh] bg-[#f2f3ff] px-4 py-12 sm:px-6 lg:py-20">
+    <div class="mx-auto max-w-2xl border border-slate-200 bg-white">
       <div
-        class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#edc06a] text-[#031426]"
+        class="flex items-center gap-2 bg-[#071630] px-5 py-3 text-xs font-bold uppercase tracking-wide text-white sm:px-8"
       >
-        <Check :size="34" :stroke-width="3" />
+        <ShoppingBag :size="16" aria-hidden="true" />
+        Zvanični klupski webshop · FK Radnik Bijeljina
       </div>
 
-      <p class="mt-8 text-[9px] font-black uppercase tracking-[0.16em] text-[#edc06a]">
-        FK Radnik Shop
-      </p>
-
-      <h1
-        class="mt-2 font-['Archivo_Narrow'] text-[42px] font-black uppercase leading-none text-white sm:text-[58px]"
-      >
-        Narudžba je zaprimljena
-      </h1>
-
-      <p class="mx-auto mt-5 max-w-lg text-sm leading-6 text-white/50">
-        Hvala na narudžbi. Podaci o narudžbi poslani su na vašu email adresu.
-      </p>
-
-      <div class="mt-8 overflow-hidden rounded-xl border border-white/10 bg-[#072846] text-left">
-        <div class="border-b border-white/10 px-5 py-5 sm:px-6">
-          <p class="text-[9px] font-black uppercase tracking-[0.1em] text-white/40">
-            Broj narudžbe
-          </p>
-
-          <p class="mt-1 text-xl font-black text-[#edc06a]">
-            {{ orderNumber }}
-          </p>
-        </div>
-
-        <div class="grid gap-5 px-5 py-5 sm:grid-cols-2 sm:px-6">
-          <div class="flex items-start gap-3">
-            <PackageCheck :size="18" class="mt-0.5 text-[#006faf]" />
-
-            <div>
-              <p class="text-[9px] font-black uppercase tracking-[0.08em] text-white/40">Ukupno</p>
-
-              <p class="mt-1 font-bold text-white">
-                {{ total }}
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-start gap-3">
-            <ShoppingBag :size="18" class="mt-0.5 text-[#006faf]" />
-
-            <div>
-              <p class="text-[9px] font-black uppercase tracking-[0.08em] text-white/40">
-                Preuzimanje
-              </p>
-
-              <p class="mt-1 text-xs font-bold text-white">
-                {{ isPickup ? 'Lično preuzimanje' : 'Kurirska dostava' }}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div
-        class="mt-5 flex items-start gap-3 rounded-lg border border-white/10 bg-white/[0.04] px-4 py-4 text-left"
-      >
-        <Mail :size="18" class="mt-0.5 flex-shrink-0 text-[#edc06a]" />
-
-        <p class="text-[10px] leading-5 text-white/45">
-          Sačuvajte broj narudžbe. Potvrdu narudžbe dobićete i putem emaila.
+      <div class="p-5 sm:p-8">
+        <span class="inline-grid h-12 w-12 place-items-center bg-[#0052cc] text-white">
+          <Check :size="24" :stroke-width="3" aria-hidden="true" />
+        </span>
+        <p class="mt-5 text-xs font-bold uppercase tracking-wide text-[#003d9b]">
+          Narudžba je zaprimljena
         </p>
-      </div>
+        <h1
+          class="radnik-heading mt-1 text-4xl font-extrabold uppercase leading-none text-[#003d9b] sm:text-5xl"
+        >
+          Hvala vam na podršci Radniku!
+        </h1>
 
-      <RouterLink
-        to="/shop"
-        class="mt-8 inline-flex h-12 items-center justify-center gap-2 bg-[#edc06a] px-7 text-[10px] font-black uppercase tracking-[0.1em] text-[#031426] transition hover:bg-[#f5cd7c]"
-      >
-        Nazad u webshop
-        <ArrowRight :size="14" />
-      </RouterLink>
+        <dl class="mt-6 grid gap-px border border-slate-200 bg-slate-200 sm:grid-cols-3">
+          <div class="bg-slate-50 p-3">
+            <dt class="text-xs font-bold text-slate-600">Broj narudžbe</dt>
+            <dd class="mt-1 break-words font-bold text-[#003d9b]">{{ orderNumber }}</dd>
+          </div>
+          <div class="bg-slate-50 p-3">
+            <dt class="text-xs font-bold text-slate-600">Ukupno</dt>
+            <dd class="mt-1 font-bold">{{ total }}</dd>
+          </div>
+          <div class="bg-slate-50 p-3">
+            <dt class="flex items-center gap-1 text-xs font-bold text-slate-600">
+              <PackageCheck :size="15" aria-hidden="true" /> Preuzimanje
+            </dt>
+            <dd class="mt-1 text-sm font-bold">
+              {{ isPickup ? 'Lično preuzimanje' : 'Kurirska dostava' }}
+            </dd>
+          </div>
+        </dl>
+
+        <p
+          class="mt-5 flex items-start gap-2 border-l-4 border-[#0052cc] bg-slate-50 p-3 text-sm text-slate-700"
+        >
+          <Mail :size="17" class="mt-0.5 shrink-0 text-[#0052cc]" aria-hidden="true" />
+          Sačuvajte broj narudžbe. Potvrdu narudžbe dobićete putem e-maila.
+        </p>
+
+        <RouterLink
+          to="/shop"
+          class="radnik-primary mt-6 inline-flex min-h-12 items-center gap-2 px-5"
+        >
+          Nazad u webshop
+          <ArrowRight :size="17" aria-hidden="true" />
+        </RouterLink>
+      </div>
     </div>
-  </div>
+  </main>
 </template>

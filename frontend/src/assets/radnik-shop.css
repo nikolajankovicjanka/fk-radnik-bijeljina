@@ -1,0 +1,63 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+
+.radnik-shop {
+    color: #0b1c3d;
+    font-family: Inter, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+.radnik-shop :where(a, button, input, select, textarea):focus-visible,
+.radnik-floating-cart:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+}
+
+.radnik-heading,
+.radnik-primary,
+.radnik-section-title {
+    font-family: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+}
+
+.radnik-primary {
+    background: #0052cc;
+    color: white;
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    line-height: 1.15;
+    text-transform: uppercase;
+}
+
+.radnik-primary:hover:not(:disabled) {
+    background: #071630;
+}
+
+.radnik-primary:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.radnik-section-title {
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 0.5rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.radnik-section-title::before {
+    display: block;
+    width: 2rem;
+    height: 4px;
+    margin-bottom: 0.5rem;
+    background: #0052cc;
+    content: '';
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .radnik-shop *,
+    .radnik-floating-cart {
+        transition-duration: 0.01ms !important;
+    }
+}
