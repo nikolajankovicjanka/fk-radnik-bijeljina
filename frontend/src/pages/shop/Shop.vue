@@ -1,16 +1,37 @@
 <script setup lang="ts">
-  import { computed, onMounted, ref } from 'vue'
-  import { ChevronDown, ChevronUp, SlidersHorizontal, X } from 'lucide-vue-next'
+  import '@/assets/radnik-shop.css'
+
+  import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+  import {
+    ArrowDownRight,
+    ChevronDown,
+    ChevronUp,
+    Search,
+    SlidersHorizontal,
+    X,
+  } from 'lucide-vue-next'
 
   import ProductCard from '@/components/shop/ProductCard.vue'
   import { shopService } from '@/services/shopService'
   import type { ShopProduct } from '@/types/shop'
+  import { getShopImageUrl } from '@/utils/shop'
 
   type SortOption = 'newest' | 'price-asc' | 'price-desc'
 
   const products = ref<ShopProduct[]>([])
   const loading = ref(true)
   const error = ref('')
+
+  const search = ref('')
+  const featuredProducts = computed(() =>
+    products.value.filter(product => product.is_new || product.is_bestseller).slice(0, 4)
+  )
+  const catalog = ref<HTMLElement | null>(null)
+
+  function browseCategory(slug: string) {
+    setCategory(slug)
+    catalog.value?.scrollIntoView()
+  }
 
   const activeCategory = ref<string>('all')
   const selectedSizes = ref<string[]>([])
@@ -42,8 +63,8 @@
   onMounted(loadProducts)
 
   /* =========================================================
-   HELPERS
-   ========================================================= */
+ HELPERS
+ ========================================================= */
 
   function productAvailableQuantity(product: ShopProduct) {
     return product.variants.reduce((total, variant) => {
@@ -56,8 +77,8 @@
   }
 
   /* =========================================================
-   CATEGORIES
-   ========================================================= */
+ CATEGORIES
+ ========================================================= */
 
   const categories = computed(() => {
     const categoryMap = new Map<
@@ -66,6 +87,7 @@
         name: string
         slug: string
         count: number
+        image: ReturnType<typeof getShopImageUrl>
       }
     >()
 
@@ -78,6 +100,7 @@
 
       if (existing) {
         existing.count += 1
+        existing.image ||= getShopImageUrl(product.main_image)
         return
       }
 
@@ -85,6 +108,7 @@
         name: category.name,
         slug: category.slug,
         count: 1,
+        image: getShopImageUrl(product.main_image),
       })
     })
 
@@ -96,8 +120,8 @@
   }
 
   /* =========================================================
-   SIZES
-   ========================================================= */
+ SIZES
+ ========================================================= */
 
   const availableSizes = computed(() => {
     const sizes = new Set<string>()
@@ -124,11 +148,16 @@
   }
 
   /* =========================================================
-   FILTER + SORT
-   ========================================================= */
+ FILTER + SORT
+ ========================================================= */
 
   const filteredProducts = computed(() => {
+    const query = search.value.trim().toLocaleLowerCase('sr-Latn')
     let result = [...products.value]
+
+    if (query) {
+      result = result.filter(product => product.name.toLocaleLowerCase('sr-Latn').includes(query))
+    }
 
     if (activeCategory.value !== 'all') {
       result = result.filter(product => product.category?.slug === activeCategory.value)
@@ -174,81 +203,154 @@
   })
 
   const filtersActive = computed(() => {
-    return activeCategory.value !== 'all' || selectedSizes.value.length > 0 || onlyAvailable.value
+    return (
+      !!search.value.trim() ||
+      activeCategory.value !== 'all' ||
+      selectedSizes.value.length > 0 ||
+      onlyAvailable.value
+    )
   })
 
   function clearFilters() {
+    search.value = ''
     activeCategory.value = 'all'
     selectedSizes.value = []
     onlyAvailable.value = false
   }
 
   /* =========================================================
-   MOBILE FILTERS
-   ========================================================= */
+ MOBILE FILTERS
+ ========================================================= */
+
+  let previousOverflow = ''
 
   function openMobileFilters() {
+    previousOverflow = document.body.style.overflow
     mobileFiltersOpen.value = true
     document.body.style.overflow = 'hidden'
   }
 
   function closeMobileFilters() {
     mobileFiltersOpen.value = false
-    document.body.style.overflow = ''
+    document.body.style.overflow = previousOverflow
   }
+  onBeforeUnmount(() => {
+    if (mobileFiltersOpen.value) closeMobileFilters()
+  })
 </script>
 
 <template>
-  <div class="shop-page min-h-screen bg-[#F4F7F9]">
-    <!-- =====================================================
-         HERO
-         ===================================================== -->
-    <section
-      class="shop-hero relative flex h-[330px] w-full items-center justify-center overflow-hidden border-b border-[#44474c] bg-[#031426] sm:h-[360px] lg:h-[400px]"
-    >
-      <!-- Stadium -->
-      <div class="absolute inset-0">
-        <div
-          class="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style="background-image: url('/club/fk-radnik-stadion.jpg')"
-        ></div>
-
-        <div class="absolute inset-0 bg-[#031426]/65"></div>
-
-        <div
-          class="absolute inset-0 bg-gradient-to-t from-[#031426] via-[#031426]/35 to-[#031426]/40"
-        ></div>
-
-        <div
-          class="absolute inset-0 bg-gradient-to-r from-[#031426]/55 via-transparent to-[#031426]/55"
-        ></div>
-      </div>
-
-      <!-- Hero content -->
-      <div class="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-4 text-center">
-        <span
-          class="mb-5 inline-flex border border-[#edc06a]/40 bg-[#031426]/50 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.24em] text-[#edc06a] backdrop-blur-sm"
-        >
-          Official Store
-        </span>
-
-        <h1
-          class="shop-heading text-[46px] font-black uppercase leading-none tracking-[-0.035em] text-white drop-shadow-xl sm:text-[60px] lg:text-[78px]"
-        >
-          FK Radnik Shop
-        </h1>
-
-        <p class="mt-4 text-sm font-medium text-[#DCEAF4] sm:text-base">
-          Plavo-bijeli. Gdje god da si.
-        </p>
+  <div class="radnik-shop shop-page min-h-screen bg-[#f8fafc]">
+    <section class="shop-hero relative isolate overflow-hidden bg-[#071630] text-white">
+      <img
+        src="/club/web-shop-hero.png"
+        alt=""
+        class="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+      />
+      <div class="absolute inset-0 -z-10 bg-[#071630]/75" />
+      <div
+        class="mx-auto flex min-h-[360px] max-w-[1440px] items-end px-4 py-10 sm:px-6 md:min-h-[440px] lg:px-10 lg:py-16"
+      >
+        <div>
+          <p
+            class="inline-block border-l-4 border-[#2563eb] bg-[#071630] px-3 py-2 text-xs font-bold uppercase tracking-[0.15em]"
+          >
+            FK Radnik Bijeljina · Zvanični webshop
+          </p>
+          <h1
+            class="shop-heading mt-4 text-5xl font-extrabold uppercase leading-[0.9] sm:text-7xl lg:text-[88px]"
+          >
+            Za Nas<br />Za Klub<br />
+            Za grad
+          </h1>
+          <p class="mt-4 max-w-sm text-sm text-white/90">
+            Klupski dresovi, oprema i artikli za plavo-bijele.
+          </p>
+          <button
+            type="button"
+            class="radnik-primary mt-6 inline-flex min-h-12 items-center gap-3 px-5"
+            @click="browseCategory('all')"
+          >
+            Pogledaj kolekciju <ArrowDownRight :size="18" />
+          </button>
+        </div>
       </div>
     </section>
+
+    <section
+      v-if="categories.length"
+      aria-labelledby="shop-categories"
+      class="mx-auto max-w-[1440px] px-4 pt-8 sm:px-6 lg:px-10"
+    >
+      <h2 id="shop-categories" class="radnik-section-title shop-heading">Kategorije opreme</h2>
+      <div class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+        <button
+          v-for="(category, index) in categories"
+          :key="category.slug"
+          type="button"
+          class="group grid grid-rows-[auto_1fr] overflow-hidden border border-slate-200 bg-white text-left hover:border-[#0052cc]"
+          @click="browseCategory(category.slug)"
+        >
+          <span class="relative aspect-[2/1] bg-[#e9edff]">
+            <img
+              v-if="category.image"
+              :src="category.image"
+              alt=""
+              loading="lazy"
+              class="absolute inset-0 h-full w-full object-cover"
+            />
+            <span
+              class="absolute left-2 top-2 bg-[#071630] px-2 py-1 text-xs font-bold text-white"
+              >{{ String(index + 1).padStart(2, '0') }}</span
+            >
+          </span>
+          <span class="flex items-center justify-between gap-2 p-3">
+            <span
+              class="shop-heading min-w-0 break-words text-xl font-bold uppercase leading-none"
+              >{{ category.name }}</span
+            >
+            <ArrowDownRight :size="16" class="shrink-0 text-[#0052cc]" />
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <section
+      v-if="featuredProducts.length"
+      aria-labelledby="shop-featured"
+      class="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10"
+    >
+      <h2 id="shop-featured" class="radnik-section-title shop-heading">Izdvojena oprema</h2>
+      <div class="mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <ProductCard v-for="product in featuredProducts" :key="product.id" :product="product" />
+      </div>
+    </section>
+
+    <div
+      id="radnik-katalog"
+      ref="catalog"
+      class="mx-auto mt-8 max-w-[1440px] scroll-mt-24 px-4 pb-5 sm:px-6 lg:px-10"
+    >
+      <h2 class="radnik-section-title shop-heading">Katalog</h2>
+      <label
+        class="mt-4 flex min-h-12 max-w-md items-center gap-3 border border-slate-300 bg-white px-3 focus-within:border-[#0052cc]"
+      >
+        <Search :size="18" class="shrink-0 text-[#0052cc]" />
+        <span class="sr-only">Pretraži proizvode</span>
+        <input
+          v-model="search"
+          type="search"
+          placeholder="Pretraži proizvode"
+          class="min-w-0 flex-1 bg-transparent py-3 text-sm"
+        />
+      </label>
+    </div>
 
     <!-- =====================================================
          CATEGORY BAR
          ===================================================== -->
-    <div class="sticky top-20 z-30 border-b border-[#44474c] bg-[#313537]">
-      <div class="no-scrollbar mx-auto max-w-7xl overflow-x-auto px-4 sm:px-6">
+    <div class="sticky top-20 z-30 border-b border-[#071630] bg-[#071630]">
+      <div class="no-scrollbar mx-auto max-w-[1440px] overflow-x-auto px-4 sm:px-6">
         <div class="flex min-w-max items-center gap-7 lg:gap-9">
           <button
             type="button"
@@ -280,12 +382,12 @@
     <!-- =====================================================
          SHOP CONTENT
          ===================================================== -->
-    <main class="mx-auto min-h-[600px] max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
+    <main class="mx-auto min-h-[600px] max-w-[1440px] px-4 py-8 sm:px-6 lg:py-10">
       <!-- Mobile controls -->
       <div class="mb-6 flex items-center justify-between gap-4 lg:hidden">
         <button
           type="button"
-          class="flex items-center gap-2 rounded border border-[#DCEAF4] bg-white px-4 py-3 text-xs font-black uppercase tracking-[0.08em] text-[#072846]"
+          class="flex items-center gap-2 border border-[#e2e8f0] bg-white px-4 py-3 text-xs font-black uppercase tracking-[0.08em] text-[#0b1c3d]"
           @click="openMobileFilters"
         >
           <SlidersHorizontal :size="17" />
@@ -294,17 +396,20 @@
 
           <span
             v-if="filtersActive"
-            class="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#006faf] px-1 text-[10px] text-white"
+            class="flex h-5 min-w-5 items-center justify-center bg-[#0052cc] px-1 text-[10px] text-white"
           >
             {{
-              selectedSizes.length + (activeCategory !== 'all' ? 1 : 0) + (onlyAvailable ? 1 : 0)
+              selectedSizes.length +
+              (activeCategory !== 'all' ? 1 : 0) +
+              (onlyAvailable ? 1 : 0) +
+              (search.trim() ? 1 : 0)
             }}
           </span>
         </button>
 
         <select
           v-model="sortBy"
-          class="rounded border border-[#DCEAF4] bg-white px-3 py-3 text-xs font-bold text-[#072846] outline-none"
+          class="border border-[#e2e8f0] bg-white px-3 py-3 text-xs font-bold text-[#0b1c3d] outline-none"
         >
           <option value="newest">Najnovije</option>
 
@@ -319,14 +424,14 @@
              DESKTOP FILTERS
              ================================================= -->
         <aside class="hidden w-[230px] flex-shrink-0 lg:block">
-          <div class="sticky top-[148px] rounded-lg border border-[#DCEAF4] bg-white p-5 shadow-sm">
-            <div class="mb-5 flex items-center justify-between border-b border-[#DCEAF4] pb-4">
-              <h2 class="shop-heading text-xl font-black uppercase text-[#072846]">Filteri</h2>
+          <div class="sticky top-[148px] border border-[#e2e8f0] bg-white p-5">
+            <div class="mb-5 flex items-center justify-between border-b border-[#e2e8f0] pb-4">
+              <h2 class="shop-heading text-xl font-black uppercase text-[#0b1c3d]">Filteri</h2>
 
               <button
                 v-if="filtersActive"
                 type="button"
-                class="text-[10px] font-bold uppercase tracking-wider text-[#006faf] hover:underline"
+                class="text-[10px] font-bold uppercase tracking-wider text-[#0052cc] hover:underline"
                 @click="clearFilters"
               >
                 Očisti
@@ -334,19 +439,19 @@
             </div>
 
             <!-- Category filter -->
-            <div class="border-b border-[#DCEAF4] pb-5">
+            <div class="border-b border-[#e2e8f0] pb-5">
               <button
                 type="button"
                 class="flex w-full items-center justify-between text-left"
                 @click="categoryFilterOpen = !categoryFilterOpen"
               >
-                <span class="text-[11px] font-black uppercase tracking-[0.08em] text-[#072846]">
+                <span class="text-[11px] font-black uppercase tracking-[0.08em] text-[#0b1c3d]">
                   Kategorija
                 </span>
 
-                <ChevronUp v-if="categoryFilterOpen" :size="15" class="text-[#8e9197]" />
+                <ChevronUp v-if="categoryFilterOpen" :size="15" class="text-[#526179]" />
 
-                <ChevronDown v-else :size="15" class="text-[#8e9197]" />
+                <ChevronDown v-else :size="15" class="text-[#526179]" />
               </button>
 
               <div v-show="categoryFilterOpen" class="mt-4 space-y-2.5">
@@ -380,19 +485,19 @@
             </div>
 
             <!-- Size filter -->
-            <div v-if="availableSizes.length" class="border-b border-[#DCEAF4] py-5">
+            <div v-if="availableSizes.length" class="border-b border-[#e2e8f0] py-5">
               <button
                 type="button"
                 class="flex w-full items-center justify-between text-left"
                 @click="sizeFilterOpen = !sizeFilterOpen"
               >
-                <span class="text-[11px] font-black uppercase tracking-[0.08em] text-[#072846]">
+                <span class="text-[11px] font-black uppercase tracking-[0.08em] text-[#0b1c3d]">
                   Veličina
                 </span>
 
-                <ChevronUp v-if="sizeFilterOpen" :size="15" class="text-[#8e9197]" />
+                <ChevronUp v-if="sizeFilterOpen" :size="15" class="text-[#526179]" />
 
-                <ChevronDown v-else :size="15" class="text-[#8e9197]" />
+                <ChevronDown v-else :size="15" class="text-[#526179]" />
               </button>
 
               <div v-show="sizeFilterOpen" class="mt-4 flex flex-wrap gap-2">
@@ -400,11 +505,11 @@
                   v-for="size in availableSizes"
                   :key="size"
                   type="button"
-                  class="flex h-9 min-w-9 items-center justify-center rounded border px-2 text-[11px] font-black transition"
+                  class="flex h-9 min-w-9 items-center justify-center border px-2 text-[11px] font-black transition"
                   :class="
                     selectedSizes.includes(size)
-                      ? 'border-[#006faf] bg-[#006faf] text-white'
-                      : 'border-[#DCEAF4] bg-white text-[#072846] hover:border-[#006faf]'
+                      ? 'border-[#0052cc] bg-[#0052cc] text-white'
+                      : 'border-[#e2e8f0] bg-white text-[#0b1c3d] hover:border-[#0052cc]'
                   "
                   @click="toggleSize(size)"
                 >
@@ -414,22 +519,22 @@
             </div>
 
             <!-- Price -->
-            <div class="border-b border-[#DCEAF4] py-5">
+            <div class="border-b border-[#e2e8f0] py-5">
               <button
                 type="button"
                 class="flex w-full items-center justify-between text-left"
                 @click="priceFilterOpen = !priceFilterOpen"
               >
-                <span class="text-[11px] font-black uppercase tracking-[0.08em] text-[#072846]">
+                <span class="text-[11px] font-black uppercase tracking-[0.08em] text-[#0b1c3d]">
                   Cijena
                 </span>
 
-                <ChevronUp v-if="priceFilterOpen" :size="15" class="text-[#8e9197]" />
+                <ChevronUp v-if="priceFilterOpen" :size="15" class="text-[#526179]" />
 
-                <ChevronDown v-else :size="15" class="text-[#8e9197]" />
+                <ChevronDown v-else :size="15" class="text-[#526179]" />
               </button>
 
-              <div v-show="priceFilterOpen" class="mt-4 text-xs leading-5 text-[#8e9197]">
+              <div v-show="priceFilterOpen" class="mt-4 text-xs leading-5 text-[#526179]">
                 Sortiranje po cijeni možeš odabrati iznad proizvoda.
               </div>
             </div>
@@ -441,13 +546,13 @@
                 class="flex w-full items-center justify-between text-left"
                 @click="availabilityFilterOpen = !availabilityFilterOpen"
               >
-                <span class="text-[11px] font-black uppercase tracking-[0.08em] text-[#072846]">
+                <span class="text-[11px] font-black uppercase tracking-[0.08em] text-[#0b1c3d]">
                   Dostupnost
                 </span>
 
-                <ChevronUp v-if="availabilityFilterOpen" :size="15" class="text-[#8e9197]" />
+                <ChevronUp v-if="availabilityFilterOpen" :size="15" class="text-[#526179]" />
 
-                <ChevronDown v-else :size="15" class="text-[#8e9197]" />
+                <ChevronDown v-else :size="15" class="text-[#526179]" />
               </button>
 
               <label v-show="availabilityFilterOpen" class="filter-checkbox mt-4">
@@ -465,12 +570,12 @@
         <section class="min-w-0 flex-1">
           <!-- Toolbar -->
           <div
-            class="mb-7 hidden items-center justify-between border-b border-[#DCEAF4] pb-4 lg:flex"
+            class="mb-7 hidden items-center justify-between border-b border-[#e2e8f0] pb-4 lg:flex"
           >
-            <p class="text-xs text-[#8e9197]">
+            <p class="text-xs text-[#526179]">
               Prikazano
 
-              <span class="font-bold text-[#072846]">
+              <span class="font-bold text-[#0b1c3d]">
                 {{ filteredProducts.length }}
               </span>
 
@@ -480,7 +585,7 @@
             <div class="flex items-center gap-3">
               <label
                 for="shop-sort"
-                class="text-[10px] font-black uppercase tracking-[0.08em] text-[#072846]"
+                class="text-[10px] font-black uppercase tracking-[0.08em] text-[#0b1c3d]"
               >
                 Sortiraj po:
               </label>
@@ -488,7 +593,7 @@
               <select
                 id="shop-sort"
                 v-model="sortBy"
-                class="min-w-[150px] rounded border border-[#DCEAF4] bg-white px-3 py-2 text-xs font-medium text-[#072846] outline-none transition focus:border-[#006faf]"
+                class="min-w-[150px] border border-[#e2e8f0] bg-white px-3 py-2 text-xs font-medium text-[#0b1c3d] outline-none transition focus:border-[#0052cc]"
               >
                 <option value="newest">Najnovije</option>
 
@@ -500,13 +605,13 @@
           </div>
 
           <!-- Loading -->
-          <div v-if="loading" class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          <div v-if="loading" class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
             <div
               v-for="index in 8"
               :key="index"
-              class="overflow-hidden rounded-lg border border-[#DCEAF4] bg-white"
+              class="overflow-hidden border border-[#e2e8f0] bg-white"
             >
-              <div class="aspect-[4/5] animate-pulse bg-[#edf3f7]"></div>
+              <div class="aspect-[4/5] animate-pulse bg-[#e9edff]"></div>
 
               <div class="space-y-3 p-4">
                 <div class="h-4 w-4/5 animate-pulse bg-slate-200"></div>
@@ -517,17 +622,14 @@
           </div>
 
           <!-- Error -->
-          <div
-            v-else-if="error"
-            class="rounded-lg border border-red-200 bg-white px-6 py-14 text-center"
-          >
-            <p class="font-semibold text-[#031426]">
+          <div v-else-if="error" class="border border-red-200 bg-white px-6 py-14 text-center">
+            <p class="font-semibold text-[#071630]">
               {{ error }}
             </p>
 
             <button
               type="button"
-              class="mt-5 bg-[#031426] px-6 py-3 text-xs font-black uppercase tracking-wider text-white transition hover:bg-[#006faf]"
+              class="mt-5 bg-[#071630] px-6 py-3 text-xs font-black uppercase tracking-wider text-white transition hover:bg-[#0052cc]"
               @click="loadProducts"
             >
               Pokušaj ponovo
@@ -537,23 +639,23 @@
           <!-- Products -->
           <div
             v-else-if="filteredProducts.length"
-            class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4"
+            class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4"
           >
             <ProductCard v-for="product in filteredProducts" :key="product.id" :product="product" />
           </div>
 
           <!-- Empty -->
-          <div v-else class="rounded-lg border border-[#DCEAF4] bg-white px-6 py-16 text-center">
-            <p class="shop-heading text-xl font-black uppercase text-[#072846]">Nema proizvoda</p>
+          <div v-else class="border border-[#e2e8f0] bg-white px-6 py-16 text-center">
+            <p class="shop-heading text-xl font-black uppercase text-[#0b1c3d]">Nema proizvoda</p>
 
-            <p class="mt-2 text-sm text-[#8e9197]">
+            <p class="mt-2 text-sm text-[#526179]">
               Nema proizvoda koji odgovaraju izabranim filterima.
             </p>
 
             <button
               v-if="filtersActive"
               type="button"
-              class="mt-5 text-xs font-black uppercase tracking-wider text-[#006faf]"
+              class="mt-5 text-xs font-black uppercase tracking-wider text-[#0052cc]"
               @click="clearFilters"
             >
               Očisti filtere
@@ -570,18 +672,22 @@
       v-if="mobileFiltersOpen"
       class="fixed inset-0 z-[10000] bg-black/55 lg:hidden"
       @click.self="closeMobileFilters"
+      @keydown.esc="closeMobileFilters"
     >
       <div
-        class="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto rounded-t-2xl bg-white"
+        role="dialog"
+        aria-label="Filteri proizvoda"
+        class="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto bg-white"
       >
         <div
-          class="sticky top-0 z-10 flex items-center justify-between border-b border-[#DCEAF4] bg-white px-5 py-4"
+          class="sticky top-0 z-10 flex items-center justify-between border-b border-[#e2e8f0] bg-white px-5 py-4"
         >
-          <h2 class="shop-heading text-xl font-black uppercase text-[#072846]">Filteri</h2>
+          <h2 class="shop-heading text-xl font-black uppercase text-[#0b1c3d]">Filteri</h2>
 
           <button
             type="button"
-            class="flex h-9 w-9 items-center justify-center rounded-full bg-[#F4F7F9] text-[#072846]"
+            aria-label="Zatvori filtere"
+            class="flex h-11 w-11 items-center justify-center bg-[#f8fafc] text-[#0b1c3d]"
             @click="closeMobileFilters"
           >
             <X :size="18" />
@@ -591,7 +697,7 @@
         <div class="space-y-7 p-5">
           <!-- Category -->
           <div>
-            <h3 class="mb-4 text-[11px] font-black uppercase tracking-[0.08em] text-[#072846]">
+            <h3 class="mb-4 text-[11px] font-black uppercase tracking-[0.08em] text-[#0b1c3d]">
               Kategorija
             </h3>
 
@@ -624,8 +730,8 @@
           </div>
 
           <!-- Sizes -->
-          <div v-if="availableSizes.length" class="border-t border-[#DCEAF4] pt-6">
-            <h3 class="mb-4 text-[11px] font-black uppercase tracking-[0.08em] text-[#072846]">
+          <div v-if="availableSizes.length" class="border-t border-[#e2e8f0] pt-6">
+            <h3 class="mb-4 text-[11px] font-black uppercase tracking-[0.08em] text-[#0b1c3d]">
               Veličina
             </h3>
 
@@ -634,11 +740,11 @@
                 v-for="size in availableSizes"
                 :key="size"
                 type="button"
-                class="flex h-10 min-w-10 items-center justify-center rounded border px-3 text-xs font-black"
+                class="flex h-10 min-w-10 items-center justify-center border px-3 text-xs font-black"
                 :class="
                   selectedSizes.includes(size)
-                    ? 'border-[#006faf] bg-[#006faf] text-white'
-                    : 'border-[#DCEAF4] text-[#072846]'
+                    ? 'border-[#0052cc] bg-[#0052cc] text-white'
+                    : 'border-[#e2e8f0] text-[#0b1c3d]'
                 "
                 @click="toggleSize(size)"
               >
@@ -648,7 +754,7 @@
           </div>
 
           <!-- Availability -->
-          <div class="border-t border-[#DCEAF4] pt-6">
+          <div class="border-t border-[#e2e8f0] pt-6">
             <label class="filter-checkbox">
               <input v-model="onlyAvailable" type="checkbox" />
 
@@ -657,10 +763,10 @@
           </div>
 
           <!-- Buttons -->
-          <div class="flex gap-3 border-t border-[#DCEAF4] pt-5">
+          <div class="flex gap-3 border-t border-[#e2e8f0] pt-5">
             <button
               type="button"
-              class="flex-1 border border-[#DCEAF4] px-4 py-3 text-xs font-black uppercase tracking-wider text-[#072846]"
+              class="flex-1 border border-[#e2e8f0] px-4 py-3 text-xs font-black uppercase tracking-wider text-[#0b1c3d]"
               @click="clearFilters"
             >
               Očisti
@@ -668,7 +774,7 @@
 
             <button
               type="button"
-              class="flex-1 bg-[#006faf] px-4 py-3 text-xs font-black uppercase tracking-wider text-white"
+              class="flex-1 bg-[#0052cc] px-4 py-3 text-xs font-black uppercase tracking-wider text-white"
               @click="closeMobileFilters"
             >
               Prikaži
@@ -683,38 +789,20 @@
 
 <style scoped>
   .shop-page {
-    font-family:
-      'Hanken Grotesk',
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      'Segoe UI',
-      sans-serif;
+    font-family: Inter, system-ui, sans-serif;
   }
 
   .shop-heading {
-    font-family: 'Archivo Narrow', 'Arial Narrow', Arial, sans-serif;
+    font-family: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
   }
 
   /* =========================================================
-   HERO
-   ========================================================= */
-
-  .shop-hero::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-
-    background-size: 80px 100%;
-    opacity: 0.35;
-  }
+ HERO
+ ========================================================= */
 
   /* =========================================================
-   CATEGORY BAR
-   ========================================================= */
+ CATEGORY BAR
+ ========================================================= */
 
   .category-tab {
     position: relative;
@@ -748,7 +836,7 @@
 
     height: 2px;
 
-    background: #edc06a;
+    background: #b2c5ff;
 
     transform: scaleX(0);
     transform-origin: center;
@@ -757,7 +845,7 @@
   }
 
   .category-tab--active {
-    color: #edc06a;
+    color: #ffffff;
   }
 
   .category-tab--active::after {
@@ -765,8 +853,8 @@
   }
 
   /* =========================================================
-   FILTERS
-   ========================================================= */
+ FILTERS
+ ========================================================= */
 
   .filter-checkbox {
     display: flex;
@@ -775,14 +863,14 @@
 
     cursor: pointer;
 
-    color: #8e9197;
+    color: #526179;
 
     font-size: 12px;
     line-height: 1.4;
   }
 
   .filter-checkbox:hover {
-    color: #072846;
+    color: #0b1c3d;
   }
 
   .filter-checkbox input {
@@ -791,12 +879,12 @@
 
     cursor: pointer;
 
-    accent-color: #006faf;
+    accent-color: #0052cc;
   }
 
   /* =========================================================
-   SCROLLBAR
-   ========================================================= */
+ SCROLLBAR
+ ========================================================= */
 
   .no-scrollbar {
     scrollbar-width: none;
