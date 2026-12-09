@@ -55,7 +55,7 @@
 
 <script setup lang="ts">
   import { onBeforeUnmount, onMounted, ref } from 'vue'
-  import lottie, { type AnimationItem } from 'lottie-web'
+  import type { AnimationItem } from 'lottie-web'
   import animationData from '@/assets/animations/radnik-back-to-top.json'
   import kickPose from '@/assets/animations/radnik_sut_lijevom.webp'
   import footballImage from '@/assets/animations/radnik_football_3d.png'
@@ -72,14 +72,16 @@
   const BALL_FLIGHT_MS = 1200
 
   let animation: AnimationItem | null = null
+  let animationPromise: Promise<AnimationItem | null> | null = null
   let mobileLayout: MediaQueryList | null = null
   let scrollRaf = 0
   let kickTimer: ReturnType<typeof setTimeout> | undefined
+  let isUnmounted = false
 
   function updateVisibility(): void {
-    // Na telefonu niži prag za skrivanje sprečava treperenje pri promjeni smjera.
     const threshold =
       mobileLayout?.matches && visible.value ? MOBILE_HIDE_THRESHOLD : SCROLL_THRESHOLD
+
     visible.value = window.scrollY > threshold
   }
 
@@ -87,8 +89,8 @@
     const viewport = window.visualViewport
     if (!viewport) return
 
-    // Razlika između donje ivice fiksnog položaja i vidljivog dijela ekrana.
     const inset = window.innerHeight - viewport.height - viewport.offsetTop
+
     viewportBottom.value = `${Math.max(0, inset)}px`
   }
 
@@ -104,7 +106,12 @@
     const step = (now: number): void => {
       const t = Math.min((now - started) / duration, 1)
       const easeOutCubic = 1 - Math.pow(1 - t, 3)
-      window.scrollTo({ top: Math.round(startY * (1 - easeOutCubic)), behavior: 'instant' })
+
+      window.scrollTo({
+        top: Math.round(startY * (1 - easeOutCubic)),
+        behavior: 'instant',
+      })
+
       if (t < 1) {
         scrollRaf = requestAnimationFrame(step)
         return
@@ -112,6 +119,7 @@
 
       playing.value = false
       ballFlying.value = false
+
       animation?.stop()
       updateVisibility()
     }
@@ -119,64 +127,144 @@
     scrollRaf = requestAnimationFrame(step)
   }
 
-  function kickToTop(): void {
+  /**
+   * Lottie se učitava samo pri prvom kliku.
+   * Promise sprečava višestruko učitavanje biblioteke.
+   */
+  async function loadAnimation(): Promise<AnimationItem | null> {
+    if (animation) return animation
+
+    if (animationPromise) return animationPromise
+
+    const container = animationContainer.value
+
+    if (!container || isUnmounted) return null
+
+    animationPromise = (async () => {
+      const { default: lottie } = await import('lottie-web')
+
+      // Komponenta možda više ne postoji nakon dinamičkog importa.
+      if (isUnmounted || !container.isConnected) {
+        return null
+      }
+
+      const scene: { layers: Array<{ nm?: string }> } = JSON.parse(JSON.stringify(animationData))
+
+      scene.layers = scene.layers.filter(
+        layer => layer.nm !== 'radnik_lopta_let' && layer.nm !== 'radnik_sut'
+      )
+
+      const instance = lottie.loadAnimation({
+        container,
+        renderer: 'svg',
+        loop: false,
+        autoplay: false,
+        animationData: scene,
+        rendererSettings: {
+          preserveAspectRatio: 'xMidYMid meet',
+        },
+      })
+
+      if (isUnmounted) {
+        instance.destroy()
+        return null
+      }
+
+      animation = instance
+
+      return instance
+    })()
+
+    try {
+      return await animationPromise
+    } catch (error) {
+      animationPromise = null
+      throw error
+    }
+  }
+
+  async function kickToTop(): Promise<void> {
     if (playing.value) return
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !animation) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       window.scrollTo({ top: 0, behavior: 'instant' })
       return
     }
 
     clearPending()
+
     playing.value = true
     ballFlying.value = false
 
-    animation.stop()
-    animation.goToAndPlay(0, true)
+    try {
+      const currentAnimation = await loadAnimation()
 
-    // Završna poza i polijetanje lopte počinju u istom kadru.
-    kickTimer = setTimeout(() => {
-      animation?.pause()
-      ballFlying.value = true
-      animateScrollToTop(BALL_FLIGHT_MS)
-    }, KICK_MOMENT_MS)
+      if (isUnmounted) return
+
+      // Ako učitavanje nije uspjelo, koristi običan scroll.
+      if (!currentAnimation) {
+        playing.value = false
+        window.scrollTo({ top: 0, behavior: 'instant' })
+        updateVisibility()
+        return
+      }
+
+      currentAnimation.stop()
+      currentAnimation.goToAndPlay(0, true)
+
+      // Završna poza i polijetanje lopte počinju u istom kadru.
+      kickTimer = setTimeout(() => {
+        currentAnimation.pause()
+        ballFlying.value = true
+
+        animateScrollToTop(BALL_FLIGHT_MS)
+      }, KICK_MOMENT_MS)
+    } catch (error) {
+      console.error('Radnik back-to-top animation failed:', error)
+
+      if (!isUnmounted) {
+        playing.value = false
+        ballFlying.value = false
+
+        window.scrollTo({ top: 0, behavior: 'instant' })
+        updateVisibility()
+      }
+    }
   }
 
   onMounted(() => {
     mobileLayout = window.matchMedia('(max-width: 640px)')
+
     updateVisibility()
     updateViewportBottom()
-    window.addEventListener('scroll', updateVisibility, { passive: true })
-    window.addEventListener('resize', updateViewportBottom)
-    window.visualViewport?.addEventListener('resize', updateViewportBottom)
-    window.visualViewport?.addEventListener('scroll', updateViewportBottom, { passive: true })
-    mobileLayout.addEventListener('change', updateVisibility)
 
-    if (!animationContainer.value) return
-
-    // Stari PNG šuta je odrezan, a stara lopta se ne smije duplirati.
-    const scene: { layers: Array<{ nm?: string }> } = JSON.parse(JSON.stringify(animationData))
-    scene.layers = scene.layers.filter(
-      layer => layer.nm !== 'radnik_lopta_let' && layer.nm !== 'radnik_sut'
-    )
-
-    animation = lottie.loadAnimation({
-      container: animationContainer.value,
-      renderer: 'svg',
-      loop: false,
-      autoplay: false,
-      animationData: scene,
-      rendererSettings: { preserveAspectRatio: 'xMidYMid meet' },
+    window.addEventListener('scroll', updateVisibility, {
+      passive: true,
     })
+
+    window.addEventListener('resize', updateViewportBottom)
+
+    window.visualViewport?.addEventListener('resize', updateViewportBottom)
+
+    window.visualViewport?.addEventListener('scroll', updateViewportBottom, { passive: true })
+
+    mobileLayout.addEventListener('change', updateVisibility)
   })
 
   onBeforeUnmount(() => {
+    isUnmounted = true
+
     window.removeEventListener('scroll', updateVisibility)
     window.removeEventListener('resize', updateViewportBottom)
+
     window.visualViewport?.removeEventListener('resize', updateViewportBottom)
+
     window.visualViewport?.removeEventListener('scroll', updateViewportBottom)
+
     mobileLayout?.removeEventListener('change', updateVisibility)
+
     clearPending()
+
     animation?.destroy()
     animation = null
   })
